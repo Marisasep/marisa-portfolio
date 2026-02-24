@@ -1,0 +1,337 @@
+.works {
+  min-height: 100svh;
+  padding: 120px 24px 80px;
+  background: transparent;
+  color: var(--text);
+
+  .works__inner {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    gap: 32px;
+  }
+
+  .works__header {
+    max-width: 1190px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .works__eyebrow {
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: var(--text);
+    margin-bottom: 12px;
+    display: inline-flex;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+  }
+
+  h1 {
+    font-size: clamp(28px, 4vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 12px 0;
+  }
+
+  .works__lede {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 720px;
+    font-size: 16px;
+  }
+
+  .works__bento {
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+  }
+
+  .works__eyebrowGradient {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .works__timeline {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 16px;
+  }
+
+  .works__item {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+
+  .works__rail {
+    position: relative;
+    width: 44px;
+    display: grid;
+    justify-items: center;
+  }
+
+  .works__dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: rgba(123, 97, 255, 0.85);
+    box-shadow: 0 0 0 6px rgba(123, 97, 255, 0.14);
+    margin-top: 18px;
+  }
+
+  .works__dash {
+    width: 0;
+    height: calc(100% - 12px);
+    border-left: 2px dashed rgba(255, 255, 255, 0.22);
+    margin-top: 10px;
+  }
+
+.works__card {
+  position: relative; // ✅ สำคัญ
+  overflow: hidden;   // ✅ ให้เอฟเฟกต์ไม่ล้น
+  border-radius: 16px;
+
+  /* เดิมมี background/border/padding ให้ย้ายไป inner */
+  background: transparent;
+  border: none;
+  padding: 0;
+
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.works__card.isInteractive {
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  appearance: none;
+}
+
+/* ✅ เนื้อหาการ์ดจริง */
+.works__cardInner {
+  position: relative;
+  z-index: 2; // ✅ อยู่บนเอฟเฟกต์
+
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 14px;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.works__card.isInteractive:hover .works__cardInner,
+.works__card.isInteractive:focus-visible .works__cardInner {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  outline: none;
+}
+
+/* Mobile: ให้เหมือนเดิม (รูปบน ข้อความล่าง) */
+@media (max-width: 900px) {
+  .works__cardInner {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+  .works__card.isInteractive {
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+    transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    appearance: none;
+  }
+
+  .works__card.isInteractive:hover,
+  .works__card.isInteractive:focus-visible {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.05);
+    outline: none;
+  }
+
+ .works__media {
+    /* ขนาดมาตรฐานเดียวกัน */
+    width: 120px;
+    height: 120px;
+
+    display: grid;
+    place-items: center;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+
+    /* desktop ให้อยู่ซ้ายเหมือนเดิม */
+    justify-self: start;
+  }
+
+  .works__img {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* ✅ Luckydose: แค่เพิ่มพื้นหลังขาว แต่ยังคงขนาดเท่ากัน */
+  .works__media--luckydose {
+    background: #ffffff;
+ 
+  
+  }
+
+  /* ✅ Life Expo: ไม่ต้องปรับขนาดแล้ว ให้เหมือนกันทุกตัว */
+  .works__media--lifeexpo {
+    /* ถ้าอยากให้ “เห็นเฉพาะตรงกลาง” แบบ crop จริง ๆ ให้เปิด 2 บรรทัดนี้ */
+    /* overflow: hidden;
+       border-radius: 16px; */
+  }
+}
+
+  .works__media--luckydose .works__img {
+    width: 76px;
+    height: 76px;
+  }
+
+  /* ✅ Life Expo: แสดงเฉพาะ center + ขนาด 120x120 */
+  .works__media--lifeexpo {
+    width: 120px;
+    height: 120px;
+    display: grid;
+    place-items: center;
+  }
+
+  .works__media--lifeexpo .works__img {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+  }
+
+  .works__content {
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding: 6px 4px;
+  }
+
+  .works__cardTop {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .works__title {
+    margin: 0;
+    font-size: 18px;
+    color: var(--text);
+  }
+
+  .works__subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 0.01em;
+  }
+
+  .works__status {
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--text) 30%, transparent);
+    color: var(--text);
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .works__open {
+    opacity: 0.85;
+    font-size: 16px;
+  }
+
+  .works__hint {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: rgba(207, 211, 228, 0.8);
+  
+}
+
+
+@media (max-width: 900px) {
+  .works {
+    padding: 96px 16px 64px;
+
+    .works__item {
+      grid-template-columns: 38px 1fr;
+      gap: 12px;
+    }
+
+    .works__rail {
+      width: 38px;
+    }
+
+    .works__card {
+      grid-template-columns: 1fr; /* รูปอยู่บน ข้อความอยู่ล่าง */
+    }
+
+    /* ✅ mobile: โลโก้อยู่กลาง card */
+    .works__media {
+      justify-self: center;
+      margin-bottom: 6px;
+    }
+
+    .works__content {
+      text-align: center;
+      justify-items: center;
+    }
+
+    .works__cardTop {
+      justify-content: center;
+    }
+  }
+}
+
+@media (max-width: 360px) {
+  .works {
+    padding: 88px 12px 56px;
+
+    .works__item {
+      grid-template-columns: 34px 1fr;
+      gap: 10px;
+    }
+
+    .works__rail {
+      width: 34px;
+    }
+
+    .works__title {
+      font-size: 16px;
+    }
+
+    .works__card {
+      padding: 12px;
+    }
+  }
+}
