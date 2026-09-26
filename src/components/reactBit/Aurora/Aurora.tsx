@@ -1,8 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Renderer, Program, Mesh, Color, Triangle } from "ogl";
 
-import "./Aurora.scss";
-
 const VERT = `#version 300 es
 in vec2 position;
 void main() {
@@ -213,5 +211,10 @@ export default function Aurora(props: AuroraProps) {
     };
   }, [amplitude]);
 
-  return <div ref={ctnDom} className="aurora-container" />;
+  return (
+    <div
+      ref={ctnDom}
+      className="aurora-container absolute top-0 left-0 z-0 h-full w-full pointer-events-none"
+    />
+  );
 }

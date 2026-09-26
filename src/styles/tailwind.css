@@ -1,0 +1,203 @@
+/* ===== Tailwind 4 — ไฟล์สไตล์ไฟล์เดียวของทั้งโปรเจกต์ =====
+   ไม่เอา preflight (ตั้งใจ): component ภายนอกอย่าง MagicBento/LogoLoop/GradientText
+   พึ่ง default ของ browser อยู่ — reset เท่าที่จำเป็นเขียนเองใน @layer base */
+
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* ฟอนต์ท้องถิ่น */
+/* เดิมประกาศไว้แค่ 700 → browser ใช้หน้า Bold แทนทุกน้ำหนัก (ทั้งเว็บเลยดูหนา)
+   ไฟล์อื่นมีอยู่ใน public/fonts อยู่แล้ว แค่ยังไม่ได้ประกาศ */
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/DMSans-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/DMSans-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/DMSans-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/DMSans-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "LINE Seed Sans TH";
+  src: url("/fonts/LINESeedSansTH_A_Rg.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* placeholder ใช้ font-light — ต้องมีหน้าเบาจริง ไม่งั้น browser ถอยไป 400 */
+@font-face {
+  font-family: "LINE Seed Sans TH";
+  src: url("/fonts/LINESeedSansTH_A_Th.ttf") format("truetype");
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans TC";
+  src: url("/fonts/NotoSansTC-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* โทเคนสี — ชี้ไปที่ var ธรรมดาเพื่อให้ [data-theme="light"] สลับได้ทั้งเว็บ
+   ใช้เป็น bg-bg / bg-surface / text-text / text-muted / border-border */
+@theme {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+
+  /* ชื่อโทเคนฝั่ง shadcn — ชี้เข้า var เดียวกัน ให้ component ที่ `add` มาใช้ได้ทันที */
+  --color-foreground: var(--text);
+  --color-muted-foreground: var(--muted);
+
+  --font-sans: "DM Sans", sans-serif;
+  --font-th: "LINE Seed Sans TH", sans-serif;
+  --font-zh: "Noto Sans TC", sans-serif;
+  --font-hand: "Playwrite FR Trad", cursive;
+}
+
+@layer base {
+  :root {
+    --bg: #05060f;
+    --surface: rgb(255 255 255 / 0.06);
+    --text: #f6f6ff;
+    --muted: #cfd3e4;
+    --border: rgb(255 255 255 / 0.12);
+
+    /* ระยะ navbar fixed — เนื้อหาใน flow ใช้ utility `pt-nav` เผื่อระยะนี้ */
+    --nav-top: 16px;
+    --nav-h: 88px;
+    --nav-mb: 16px;
+  }
+
+  :root[data-theme="light"] {
+    --bg: #f7f8fb;
+    --surface: rgb(255 255 255 / 0.85);
+    --text: #0c0c1d;
+    --muted: #4b4f63;
+    --border: rgb(12 12 29 / 0.12);
+  }
+
+  @media (max-width: 480px) {
+    :root {
+      --nav-h: 76px;
+      --nav-mb: 12px;
+    }
+  }
+
+  @media (max-width: 360px) {
+    :root {
+      --nav-h: 68px;
+      --nav-mb: 10px;
+    }
+  }
+
+  /* reset เท่าที่จำเป็น (ไม่มี preflight) */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* ไม่มี preflight — ต้องตัด marker เอง ไม่งั้น breadcrumb <ol> โชว์เลข "1." */
+  ol,
+  ul {
+    list-style: none;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--text);
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button,
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* ฟอนต์ตามภาษา */
+  :lang(th) {
+    font-family: var(--font-th);
+  }
+
+  :lang(zh),
+  :lang(zh-CN),
+  :lang(zh-TW),
+  :lang(zh-Hant) {
+    font-family: var(--font-zh);
+  }
+}
+
+/* ===== utility ที่ซับซ้อน/ใช้ซ้ำ — เขียนครั้งเดียว เรียกสั้น ๆ ใน TSX ===== */
+
+/* พื้นหลังเรืองแสงของทั้งแอป */
+@utility app-bg {
+  background:
+    radial-gradient(
+      circle at 20% 20%,
+      rgb(123 97 255 / 0.12),
+      transparent 45%
+    ),
+    radial-gradient(circle at 80% 0%, rgb(255 88 139 / 0.16), transparent 40%),
+    color-mix(in srgb, var(--bg) 96%, transparent);
+}
+
+/* เผื่อความสูง navbar fixed ให้เนื้อหาใน flow */
+/* แถบเลื่อนแนวนอนที่ซ่อน scrollbar — เลื่อนด้วยล้อ/นิ้วได้ แต่ไม่เห็นแท็บ */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility pt-nav {
+  padding-top: calc(var(--nav-top) + var(--nav-h) + var(--nav-mb));
+}

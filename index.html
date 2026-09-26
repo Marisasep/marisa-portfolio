@@ -2,8 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/images/projects/marisa_fav1.png" />
-  
+  <script>
+    // Restore the real path from the ?/ query that 404.html left behind
+    // (spa-github-pages). Must run before React reads location.pathname.
+    (function () {
+      var l = window.location;
+      if (l.search[1] === "/") {
+        var decoded = l.search.slice(1).split("&").map(function (s) {
+          return s.replace(/~and~/g, "&");
+        }).join("&");
+        window.history.replaceState(null, "", decoded + l.hash);
+      }
+    })();
+  </script>
+    <link rel="icon" type="image/jpeg" href="./images/Gemini_Generated_Image.jpeg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playwrite+FR+Trad:wght@100..400&display=swap"
+    rel="stylesheet"
+  />
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>marisa</title>
 </head>

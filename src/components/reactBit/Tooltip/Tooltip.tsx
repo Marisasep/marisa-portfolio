@@ -1,75 +1,94 @@
-import "./tooltip.scss";
+const spanBase =
+  "absolute top-0 left-0 h-full w-full rounded-full border border-[#1877f2] text-[#1877f2] transition-all duration-300 group-hover/icon:shadow-[-1px_1px_3px_#1877f2]";
 
 const socialLinks = [
   {
     name: "Facebook",
     iconText: "Fb",
-    className: "facebookSVG",
+    className:
+      "text-[25px] flex items-center justify-center rounded-full bg-[linear-gradient(45deg,#1877f2_0%,#3b5998_25%,#1877f2_50%,#3b5998_75%,#1877f2_100%)]",
     href: "#",
   },
   {
     name: "Instagram",
     iconText: "IG",
-    className: "instagramSVG",
+    className:
+      "text-white font-bold text-[20px] flex items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_107%,#fdf497_0%,#fdf497_5%,#fd5949_45%,#d6249f_60%,#285AEB_90%)]",
     href: "#",
   },
   {
     name: "Line",
     iconText: "Line",
-    className: "lineSVG",
+    className:
+      "bg-[#06c755] text-white rounded-full font-bold flex items-center justify-center",
     href: "#",
   },
   {
     name: "Discord",
     iconText: "DC",
-    className: "discordSVG",
+    className:
+      "bg-[#7289da] text-white rounded-full font-bold flex items-center justify-center",
     href: "#",
   },
   {
     name: "GitHub",
     iconText: "GH",
-    className: "githubSVG",
+    className:
+      "bg-[#333] text-white rounded-full font-bold flex items-center justify-center",
     href: "#",
   },
   {
     name: "LinkedIn",
     iconText: "in",
-    className: "linkedinSVG",
+    className:
+      "bg-[#0077b5] text-white rounded-full font-bold flex items-center justify-center",
     href: "#",
   },
 ];
 
 const Tooltip = () => {
   return (
-    <div className="tooltip-container">
+    <div className="group relative flex gap-2.5 cursor-pointer transition-all duration-200 text-[17px] rounded-[10px]">
       {socialLinks.map((link, index) => (
         <div key={index}>
-          <div className="tooltip">
-            <div className="profile">
-              <div className="user">
-                <div className="img">{link.iconText}</div>
-                <div className="details">
-                  <div className="name">User</div>
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 p-[10px] opacity-0 pointer-events-none transition-all duration-300 rounded-[15px] shadow-[inset_5px_5px_5px_rgba(0,0,0,0.2),inset_-5px_-5px_15px_rgba(255,255,255,0.1),5px_5px_15px_rgba(0,0,0,0.3),-5px_-5px_15px_rgba(255,255,255,0.1)] group-hover:top-[-150px] group-hover:opacity-100 group-hover:pointer-events-auto">
+            <div className="bg-[#3b5998] rounded-[10px_15px] p-[10px] border border-[#29487d]">
+              <div className="flex gap-2.5">
+                <div className="w-[50px] h-[50px] text-[25px] font-bold border border-[#1877f2] rounded-[10px] flex items-center justify-center bg-white">
+                  {link.iconText}
+                </div>
+                <div className="flex flex-col gap-0 text-white">
+                  <div className="text-[17px] font-bold text-[#1877f2]">
+                    User
+                  </div>
                   <div className="username">@username</div>
                 </div>
               </div>
-              <div className="about">500+ Friends</div>
+              <div className="text-[#ccc] pt-[5px]">500+ Friends</div>
             </div>
           </div>
 
-          <div className="text">
+          <div>
             <a
-              className="icon"
+              className="group/icon no-underline text-white block relative"
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
             >
-              <div className="layer">
-                <span />
-                <span />
-                <span />
-                <span />
-                <span className={link.className}>
+              <div className="w-[55px] h-[55px] border-[3px] border-[#1877f2] rounded-full transition-[transform,border,box-shadow] duration-300 ease-out shadow-[0_0_15px_rgba(24,119,242,0.7),0_0_20px_rgba(24,119,242,0.5)] group-hover/icon:[transform:rotate(-35deg)_skew(20deg)] group-hover/icon:shadow-[0_0_30px_rgba(24,119,242,1),0_0_40px_rgba(24,119,242,0.7)]">
+                <span className={`${spanBase} group-hover/icon:opacity-20`} />
+                <span
+                  className={`${spanBase} group-hover/icon:opacity-40 group-hover/icon:translate-x-[5px] group-hover/icon:-translate-y-[5px]`}
+                />
+                <span
+                  className={`${spanBase} group-hover/icon:opacity-60 group-hover/icon:translate-x-[10px] group-hover/icon:-translate-y-[10px]`}
+                />
+                <span
+                  className={`${spanBase} group-hover/icon:opacity-80 group-hover/icon:translate-x-[15px] group-hover/icon:-translate-y-[15px]`}
+                />
+                <span
+                  className={`${spanBase} group-hover/icon:opacity-100 group-hover/icon:translate-x-[20px] group-hover/icon:-translate-y-[20px] ${link.className}`}
+                >
                   {/* 👇 สำหรับ Facebook ใช้ SVG จริง, ที่เหลือใช้ Text หรือคุณจะใส่ SVG จริงในอนาคตก็ได้ */}
                   {link.name === "Facebook" ? (
                     <svg
@@ -103,7 +122,9 @@ const Tooltip = () => {
                   )}
                 </span>
               </div>
-              <div className="text">{link.name}</div>
+              <div className="absolute left-1/2 bottom-[-5px] -translate-x-1/2 opacity-0 font-medium text-[#1877f2] transition-[bottom,opacity] duration-300 ease-out group-hover/icon:bottom-[-35px] group-hover/icon:opacity-100">
+                {link.name}
+              </div>
             </a>
           </div>
         </div>

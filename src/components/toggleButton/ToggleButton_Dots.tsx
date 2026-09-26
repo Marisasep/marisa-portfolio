@@ -7,7 +7,12 @@ type ToggleButtonProps = {
 
 const ToggleButton_Dots = ({ isOpen, setOpen }: ToggleButtonProps) => {
   return (
-    <button onClick={() => setOpen((prev) => !prev)}>
+    <button
+      type="button"
+      aria-label="Toggle menu"
+      className="relative z-20 size-11.5 shrink-0 cursor-pointer rounded-full border-none bg-transparent p-0 max-[480px]:size-10 max-[360px]:size-9"
+      onClick={() => setOpen((prev) => !prev)}
+    >
       <motion.svg
         width="32"
         height="32"

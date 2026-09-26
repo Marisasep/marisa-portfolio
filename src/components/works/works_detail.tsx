@@ -1,294 +1,395 @@
-import { CaretLeft, CaretRight } from "@phosphor-icons/react";
+/* ของกลางสำหรับหน้า detail ทุกโปรเจค — layout จริงอยู่ในไฟล์ <project>_detail.tsx */
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import { ArrowUpRight } from "@phosphor-icons/react";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import GradientText from "../GradientText";
-import "./works_detail.scss";
-import { motion, AnimatePresence } from "framer-motion";
-import { useEffect, useMemo, useState } from "react";
+import { asset } from "@/lib/utils";
+import { navigate } from "../../router";
+import { motion } from "framer-motion";
+import OtopDetail from "./otop_detail";
+import LuckyDoseDetail from "./luckydose_detail";
+import LifeExpoDetail from "./lifeexpo_detail";
+import Charge24Detail from "./charge24_detail";
 
-type WorkDetailProps = {
-  work: {
-    title: string;
-    subtitle?: string;
-    status?: string;
-    href?: string;
-    imageSrc?: string | string[];
-    imageAlt?: string;
-    mediaVariant?: "default" | "luckydose" | "lifeexpo";
-    description: string;
-    highlights: string[];
-    technologies: string[];
-    links?: { href: string; label?: string }[];
-  };
-  highlightsTitle?: string;
-  onClose: () => void;
+export type Shot = { src: string; alt?: string };
+
+/* เฟสของโครงการตามปี — เฟสที่ไม่ระบุเนื้อหาจะใช้เนื้อหาระดับ work (เฟสแรก) */
+export type Phase = {
+  year: string;
+  title?: string;
+  description?: string;
+  highlights?: string[];
 };
 
-const WorksDetail = ({ work, onClose, highlightsTitle }: WorkDetailProps) => {
-  const images = useMemo(() => {
-    if (!work.imageSrc) return [];
-    return Array.isArray(work.imageSrc) ? work.imageSrc : [work.imageSrc];
-  }, [work.imageSrc]);
+export type Work = {
+  id?: string;
+  title: string;
+  subtitle?: string;
+  status?: string;
+  href?: string;
+  imageSrc?: string | string[];
+  logoBg?: string; // สีพื้นหลังกล่องโลโก้ — ต่างกันตามแบรนด์แต่ละโปรเจค
+  logoFull?: boolean; // true = รูปครอบเต็มกล่อง (object-cover) ไม่เว้นขอบ
+  autoSlide?: boolean; // true = แถบ shots เลื่อนเองช้าๆ ขณะผู้ใช้ scroll หน้า
+  shots?: Shot[];
+  phases?: Phase[];
+  description: string;
+  highlights: string[];
+  technologies: string[];
+  links?: { href: string; label?: string }[];
+};
 
-  const hasImage = images.length > 0;
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [loadedSlides, setLoadedSlides] = useState<boolean[]>([]);
-  const [heroLoaded, setHeroLoaded] = useState(false);
+export type WorkDetailProps = {
+  work: Work;
+  highlightsTitle?: string;
+  backLabel?: string;
+  visitLabel?: string;
+  techLabel?: string;
+};
 
-  useEffect(() => {
-    setActiveSlide(0);
-    setLoadedSlides(images.map(() => false));
-    setHeroLoaded(false);
-  }, [work.imageSrc]);
+/* ป้าย UI ที่แปลแล้ว — ส่งผ่าน context กัน drill props ผ่านไฟล์ layout ทั้ง 4 */
+const LabelsContext = createContext<{ visit?: string; technologies?: string }>(
+  {},
+);
 
-  const handlePrev = () => {
-    setActiveSlide((prev) => (prev - 1 + images.length) % images.length);
-  };
+const useLabels = () => useContext(LabelsContext);
 
-  const handleNext = () => {
-    setActiveSlide((prev) => (prev + 1) % images.length);
-  };
+/* หัวข้อ section — เส้นคั่น + ตัวเลข */
+export const Heading = ({ n, children }: { n?: string; children: string }) => (
+  <div className="mb-4 flex items-baseline gap-2.5 border-b border-line pb-2.5">
+    {n && (
+      <span className="text-[11px] font-bold text-muted tabular-nums">{n}</span>
+    )}
+    <h3 className="m-0 text-xs font-bold tracking-[0.18em] text-text uppercase">
+      {children}
+    </h3>
+  </div>
+);
 
+/* โลโก้ = รูปแรกของ imageSrc แยกจาก shots ที่เป็นรูปหน้าจอ
+   path ในโค้ดเป็น "/images/..." ตรงๆ — ต้องเติม base ก่อน render (GitHub Pages subpath) */
+export const logoOf = (work: Work) => {
+  const raw = Array.isArray(work.imageSrc) ? work.imageSrc[0] : work.imageSrc;
+  return raw ? asset(raw) : undefined;
+};
+
+export const shotsOf = (work: Work): Shot[] =>
+  (work.shots ??
+    (work.imageSrc
+      ? (Array.isArray(work.imageSrc) ? work.imageSrc : [work.imageSrc]).map(
+          (src) => ({ src }),
+        )
+      : [])
+  ).map((s) => ({ ...s, src: asset(s.src) }));
+
+/* เปลือกหน้า: breadcrumb + คอลัมน์กลาง — เนื้อหาข้างในเป็นของแต่ละโปรเจค */
+export const DetailShell = ({
+  work,
+  backLabel,
+  children,
+}: {
+  work: Work;
+  backLabel?: string;
+  children: ReactNode;
+}) => {
+  const labels = useLabels();
   return (
-    <AnimatePresence>
-      <motion.div
-        className="worksDetail"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={onClose}
-        role="dialog"
-        aria-modal="true"
-      >
-        <motion.div
-          className="worksDetail__card"
-          initial={{ scale: 0.98, y: 18, opacity: 0 }}
-          animate={{ scale: 1, y: 0, opacity: 1 }}
-          exit={{ scale: 0.98, y: 18, opacity: 0 }}
-          transition={{ duration: 0.22, ease: "easeOut" }}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Sticky top bar */}
-          <div className="worksDetail__topbar">
-            <button
-              className="worksDetail__back"
-              type="button"
-              onClick={onClose}
-              aria-label="Back"
+  <motion.div
+    className="min-h-svh pt-[calc(var(--nav-top)+var(--nav-h)+var(--nav-mb)+8px)] px-6 pb-25 text-text max-[640px]:px-4 max-[640px]:pb-18"
+    initial={{ opacity: 0, y: 16 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.3, ease: "easeOut" }}
+  >
+    <div className="mx-auto mb-6 flex max-w-240 flex-wrap items-center justify-between gap-3">
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink
+              href="/works"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/works");
+              }}
             >
-              <span aria-hidden="true">
-                <CaretLeft size={24} />
+              {backLabel ?? "All projects"}
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage className="max-w-[60vw] truncate font-medium">
+              {work.title}
+            </BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+
+      <div className="flex items-center gap-4 text-sm">
+        {work.status && <span className="text-(--muted)">{work.status}</span>}
+        {work.href && (
+          <a
+            href={work.href}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 font-medium text-(--text) hover:underline"
+          >
+            {labels.visit ?? "Visit"}
+            <ArrowUpRight size={14} />
+          </a>
+        )}
+      </div>
+    </div>
+
+    {/* grid-cols-1 จำเป็น: คอลัมน์ implicit = auto ถูกยืดตาม max-content ของแถวรูปเลื่อนจนล้น max-w */}
+    <div className="mx-auto grid max-w-240 grid-cols-1 gap-6 max-[640px]:gap-7 max-[640px]:pt-4">
+      {children}
+    </div>
+  </motion.div>
+  );
+};
+
+export const Title = ({ work }: { work: Work }) => (
+  <header className="grid gap-2.5">
+    <GradientText
+      colors={["#40ffaa", "#4079ff", "#40ffaa", "#4079ff", "#40ffaa"]}
+      animationSpeed={3}
+      showBorder={false}
+      className="m-0 text-[clamp(32px,5vw,52px)] leading-[1.08] font-extrabold tracking-[-0.02em]"
+    >
+      {work.title}
+    </GradientText>
+  </header>
+);
+
+export const Description = ({ work }: { work: Work }) => (
+  <p className="m-0 w-full text-[15px] leading-[1.8] whitespace-pre-line text-muted">
+    {work.description}
+  </p>
+);
+
+export const Highlights = ({
+  work,
+  highlightsTitle,
+}: {
+  work: Work;
+  highlightsTitle?: string;
+}) =>
+  work.highlights?.length ? (
+    <ul
+      className="m-0 grid list-none gap-2.5 border-t border-line pt-4 p-0"
+      aria-label={highlightsTitle}
+    >
+      {work.highlights.map((item) => (
+        <li
+          key={item}
+          className="flex items-start gap-2.5 text-sm leading-[1.6]"
+        >
+          <span
+            className="mt-1.75 size-1.5 flex-none rounded-full bg-[linear-gradient(135deg,#40ffaa,#4079ff)]"
+            aria-hidden="true"
+          />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  ) : null;
+
+/* ไทม์ไลน์รายปี — โปรเจคที่พัฒนายาวหลายเฟส; เฟสที่เว้นช่องว่างใช้เนื้อหาระดับ work */
+export const Phases = ({ work }: { work: Work }) =>
+  work.phases?.length ? (
+    <ol className="m-0 grid gap-7 border-l border-line pl-6 p-0">
+      {work.phases.map((p) => {
+        const desc = p.description ?? work.description;
+        const hs = p.highlights ?? work.highlights;
+        return (
+          <li key={p.year} className="relative grid gap-3">
+            <span
+              className="absolute top-1 -left-7.25 size-2.5 rounded-full bg-[linear-gradient(135deg,#40ffaa,#4079ff)]"
+              aria-hidden="true"
+            />
+            <div className="flex flex-wrap items-baseline gap-2.5">
+              <span className="rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-bold text-text tabular-nums">
+                {p.year}
               </span>
-            </button>
-
-            <div className="worksDetail__topbarRight">
-              <button
-                className="worksDetail__close"
-                type="button"
-                onClick={onClose}
-              >
-                Close
-              </button>
-            </div>
-          </div>
-
-          {/* Header */}
-          <header className="worksDetail__header">
-            <div className="worksDetail__heading">
-              <GradientText
-                colors={["#40ffaa", "#4079ff", "#40ffaa", "#4079ff", "#40ffaa"]}
-                animationSpeed={3}
-                showBorder={false}
-                className="worksDetail__titleGradient"
-              >
-                {work.title}
-              </GradientText>
-
-              {work.subtitle && (
-                <p className="worksDetail__subtitle">{work.subtitle}</p>
+              {p.title && (
+                <span className="text-sm font-semibold text-text">
+                  {p.title}
+                </span>
               )}
             </div>
-          </header>
-
-          {/* Media / Slider */}
-          {hasImage && (
-            <section className="worksDetail__section worksDetail__section--media">
-              {images.length > 1 ? (
-                <div className="worksDetail__slider">
-                  <div className="worksDetail__slides">
-                    {images.map((src, idx) => (
-                      <div
-                        key={src}
-                        className={`worksDetail__slide ${
-                          idx === activeSlide ? "is-active" : ""
-                        }`}
-                        aria-hidden={idx !== activeSlide}
-                      >
-                        <div className="worksDetail__mediaWrap">
-                          {!loadedSlides[idx] && (
-                            <div
-                              className="worksDetail__mediaLoader"
-                              aria-hidden="true"
-                            >
-                              <div className="worksDetail__spinner" />
-                            </div>
-                          )}
-                          <img
-                            src={src}
-                            alt={`${work.title} slide ${idx + 1}`}
-                            loading="lazy"
-                            onLoad={() =>
-                              setLoadedSlides((prev) => {
-                                const copy = [...prev];
-                                copy[idx] = true;
-                                return copy;
-                              })
-                            }
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="worksDetail__sliderControls">
-                    <button
-                      type="button"
-                      className="worksDetail__sliderBtn"
-                      onClick={handlePrev}
-                      aria-label="Previous image"
-                    >
-                      <CaretLeft size={24} />
-                    </button>
-                    <div
-                      className="worksDetail__dots"
-                      role="tablist"
-                      aria-label="Project images"
-                    >
-                      {images.map((_, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          className={`worksDetail__dot ${
-                            idx === activeSlide ? "is-active" : ""
-                          }`}
-                          onClick={() => setActiveSlide(idx)}
-                          aria-label={`Go to image ${idx + 1}`}
-                        />
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      className="worksDetail__sliderBtn"
-                      onClick={handleNext}
-                      aria-label="Next image"
-                    >
-                      <CaretRight size={24} />
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div
-                  className={`worksDetail__hero worksDetail__hero--${
-                    work.mediaVariant ?? "default"
-                  }`}
-                >
-                  <img
-                    src={images[0]}
-                    alt={work.imageAlt ?? work.title}
-                    loading="lazy"
-                    onLoad={() => setHeroLoaded(true)}
-                  />
-                  {!heroLoaded && (
-                    <div
-                      className="worksDetail__mediaLoader"
+            <p className="m-0 w-full text-[15px] leading-[1.8] whitespace-pre-line text-muted">
+              {desc}
+            </p>
+            {hs?.length ? (
+              <ul className="m-0 grid list-none gap-2.5 p-0">
+                {hs.map((h) => (
+                  <li
+                    key={h}
+                    className="flex items-start gap-2.5 text-sm leading-[1.6]"
+                  >
+                    <span
+                      className="mt-1.75 size-1.5 flex-none rounded-full bg-[linear-gradient(135deg,#40ffaa,#4079ff)]"
                       aria-hidden="true"
-                    >
-                      <div className="worksDetail__spinner" />
-                    </div>
-                  )}
-                </div>
-              )}
-            </section>
-          )}
+                    />
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </li>
+        );
+      })}
+    </ol>
+  ) : null;
 
-          {/* Content */}
-          <div className="worksDetail__content">
-            <section className="worksDetail__section">
-              <p className="worksDetail__description">{work.description}</p>
-            </section>
+/* shots ที่ส่งมาทับค่า default — layout ที่แยกบางรูปไปวางที่อื่น (เช่น luckydose) */
+export const Screenshots = ({ work, shots }: { work: Work; shots?: Shot[] }) => {
+  shots ??= shotsOf(work);
+  const trackRef = useRef<HTMLDivElement | null>(null);
 
-            {work.highlights?.length > 0 && (
-              <section className="worksDetail__section">
-                <h3 className="worksDetail__sectionTitle">
-                  {highlightsTitle ?? "Highlights"}
-                </h3>
-                <ul className="worksDetail__highlights">
-                  {work.highlights.map((item) => (
-                    <li key={item} className="worksDetail__highlightItem">
-                      <span className="worksDetail__dot" aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
+  // เลื่อนซ้าย→ขวาเองช้าๆ ตลอดเวลา; สุดทางวนกลับต้น
+  useEffect(() => {
+    if (!work.autoSlide) return;
+    let raf = 0;
+    let last = performance.now();
+    const step = (now: number) => {
+      const el = trackRef.current;
+      if (el) {
+        el.scrollLeft += ((now - last) / 1000) * 40; // 40px/วินาที
+        if (el.scrollLeft >= el.scrollWidth - el.clientWidth - 1) {
+          el.scrollLeft = 0;
+        }
+      }
+      last = now;
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [work.autoSlide]);
 
-            {work.technologies?.length > 0 && (
-              <section className="worksDetail__section">
-                <GradientText
-                  colors={[
-                    "#40ffaa",
-                    "#4079ff",
-                    "#40ffaa",
-                    "#4079ff",
-                    "#40ffaa",
-                  ]}
-                  animationSpeed={3}
-                  showBorder={false}
-                  className="worksDetail__techHeadingGradient"
-                >
-                  Technologies
-                </GradientText>
+  if (!shots.length) return null;
+  return (
+    <section className="min-w-0">
+      <div
+        ref={trackRef}
+        // snap จะดึง scrollLeft กลับจุด snap — ปิดเมื่อเลื่อนเองอัตโนมัติ
+        className={`no-scrollbar -mx-1 flex gap-4 overflow-x-auto px-1 pb-3 ${work.autoSlide ? "" : "snap-x snap-mandatory"}`}
+      >
+        {shots.map((s) => (
+          <figure
+            key={s.src}
+            className="m-0 flex-none snap-start overflow-hidden rounded-xl border border-line bg-surface p-3"
+          >
+            <img
+              src={s.src}
+              alt={s.alt ?? work.title}
+              loading="lazy"
+              className="block h-auto max-h-52 w-auto max-w-[min(80vw,600px)] object-contain max-[640px]:max-h-40"
+            />
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+};
 
-                <div className="worksDetail__techList">
-                  {work.technologies.map((tech) => (
-                    <span key={tech} className="worksDetail__techBadge">
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </section>
-            )}
+export const Technologies = ({ work }: { work: Work }) => {
+  const labels = useLabels();
+  return work.technologies?.length ? (
+    <section>
+      <Heading>{labels.technologies ?? "Technologies"}</Heading>
+      <div className="flex flex-wrap justify-center gap-2">
+        {work.technologies.map((tech) => (
+          <span
+            key={tech}
+            className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-muted"
+          >
+            {tech}
+          </span>
+        ))}
+      </div>
+    </section>
+  ) : null;
+};
 
-            {(work.href || work.links?.length) && (
-              <section className="worksDetail__section worksDetail__website">
-                <h3 className="worksDetail__sectionTitle">Links</h3>
-                <div className="worksDetail__linkList">
-                  {work.href && (
-                    <a
-                      className="worksDetail__websiteLink"
-                      href={work.href}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {work.href}
-                    </a>
-                  )}
-                  {work.links?.map((link) => (
-                    <a
-                      key={link.href}
-                      className="worksDetail__websiteLink"
-                      href={link.href}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {link.label ?? link.href}
-                    </a>
-                  ))}
-                </div>
-              </section>
-            )}
-          </div>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
+export const Links = ({ work }: { work: Work }) =>
+  work.links?.length ? (
+    <section>
+      <div className="flex flex-wrap justify-center gap-2">
+        {work.links.map((link) => (
+          <a
+            key={link.href}
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-text no-underline transition-colors duration-180 hover:border-[color-mix(in_srgb,var(--border)_140%,transparent)]"
+            href={link.href}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span className="max-w-[min(80vw,26rem)] truncate">
+              {link.label ?? link.href}
+            </span>
+            <span aria-hidden="true">
+              <ArrowUpRight size={14} />
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  ) : null;
+
+/* กล่องโลโก้เต็มความกว้างคอลัมน์ */
+export const LogoBlock = ({ work }: { work: Work }) => {
+  const logo = logoOf(work);
+  if (!logo) return null;
+  return (
+    <section>
+      {/* banner — สูงคงที่ โลโก้อยู่กลางครบรูป สีพื้นหลังมาจาก work.logoBg */}
+      <div
+        className={`flex h-[clamp(180px,32vw,320px)] w-full items-center justify-center overflow-hidden rounded-2xl bg-surface max-[640px]:h-40 ${work.logoFull ? "" : "p-5"}`}
+        style={work.logoBg ? { backgroundColor: work.logoBg } : undefined}
+      >
+        <img
+          src={logo}
+          alt={`${work.title} logo`}
+          className={
+            work.logoFull
+              ? "h-full w-full object-cover"
+              : "max-h-full w-auto max-w-full object-contain"
+          }
+        />
+      </div>
+    </section>
+  );
+};
+
+const byId: Record<string, (p: WorkDetailProps) => ReactElement> = {
+  otop: OtopDetail,
+  luckydose: LuckyDoseDetail,
+  lifeexpo: LifeExpoDetail,
+  charge24: Charge24Detail,
+};
+
+// แต่ละโปรเจคมี layout ของตัวเอง — เลือกจาก id; ป้ายแปลแล้วส่งผ่าน context
+const WorksDetail = (props: WorkDetailProps) => {
+  const Detail = (props.work.id && byId[props.work.id]) || OtopDetail;
+  return (
+    <LabelsContext.Provider
+      value={{ visit: props.visitLabel, technologies: props.techLabel }}
+    >
+      <Detail {...props} />
+    </LabelsContext.Provider>
   );
 };
 

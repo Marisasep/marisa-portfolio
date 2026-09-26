@@ -1,5 +1,4 @@
 import { useRef } from "react";
-import "./parallax.scss";
 import { motion, useScroll } from "framer-motion";
 import { useTransform } from "framer-motion";
 
@@ -20,7 +19,7 @@ const Parallax = ({ type }: ParallaxProps) => {
 
   return (
     <div
-      className="parallax"
+      className="relative flex h-full w-full items-center justify-center overflow-hidden"
       ref={ref}
       style={{
         background:
@@ -29,13 +28,13 @@ const Parallax = ({ type }: ParallaxProps) => {
             : "linear-gradient(180deg, #111132, #505064)",
       }}
     >
-      <motion.h1 style={{ y: yText }}>
+      <motion.h1 className="text-[100px]" style={{ y: yText }}>
         {type === "services" ? "What we Do?" : "What we Did ?"}
       </motion.h1>
-      <motion.div className="mountains"></motion.div>
+      <motion.div className="absolute z-3 h-full w-full bg-[url('/mountains.png')] bg-cover bg-bottom"></motion.div>
 
       <motion.div
-        className="planets"
+        className="absolute z-2 h-full w-full bg-cover bg-bottom"
         style={{
           y: yBg,
           background: `url(${
@@ -43,7 +42,10 @@ const Parallax = ({ type }: ParallaxProps) => {
           })`,
         }}
       ></motion.div>
-      <motion.div style={{ x: yBg }} className="stars"></motion.div>
+      <motion.div
+        style={{ x: yBg }}
+        className="absolute z-1 h-full w-full bg-[url('/stars.png')] bg-cover bg-bottom"
+      ></motion.div>
     </div>
   );
 };

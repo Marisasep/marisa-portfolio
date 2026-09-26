@@ -40,9 +40,11 @@ type LocalePack = {
   };
   works: {
     eyebrow: string;
-    heading: string;
-    lede: string;
     highlightsTitle?: string;
+    back?: string;
+    visit?: string;
+    technologies?: string;
+    statusCurrent?: string; // ป้าย "Current project" ของโปรเจกต์ที่ยังทำอยู่
     items: Record<
       string,
       {
@@ -51,17 +53,33 @@ type LocalePack = {
         description?: string;
         highlights?: string[];
         details?: { title: string; items: string[] }[];
+        phases?: {
+          year: string;
+          title?: string;
+          description?: string;
+          highlights?: string[];
+        }[];
       }
     >;
   };
   contact: {
     badge: string;
     title: string;
-    desc: string;
     sections: {
       email: string;
       github: string;
       social: string;
+    };
+    form: {
+      title: string;
+      desc: string;
+      nameLabel: string;
+      emailLabel: string;
+      messageLabel: string;
+      namePlaceholder: string;
+      emailPlaceholder: string;
+      messagePlaceholder: string;
+      send: string;
     };
     cards: {
       emailLabel: string;
@@ -74,6 +92,8 @@ type LocalePack = {
       facebookValue: string;
       lineLabel: string;
       lineValue: string;
+      phoneLabel: string;
+      phoneValue: string;
     };
   };
 };
@@ -121,12 +141,14 @@ const locales: Record<Language, LocalePack> = {
     },
     works: {
       eyebrow: "Selected work",
-      heading: "Recent builds and platforms",
-      lede: "Products I’ve helped ship across web and mobile—focused on clear UX, reliable performance, and smooth motion.",
       highlightsTitle: "Primary Responsibilities",
+      back: "All projects",
+      visit: "Visit",
+      technologies: "Technologies",
+      statusCurrent: "Current project",
       items: {
         otop: {
-          title: "O-TOP Champ 2024",
+          title: "OTOP Product Champion (OPC)",
           subtitle: "Web application",
           description:
             "A full-cycle OTOP program management web application, covering vendor/product registration, multi-level evaluation, certificate issuance, and warehouse/shipping management, with reports and dashboards for administrators.\nCore modules:\n- Product/vendor registration (Registration)\n- Multi-level product evaluation (Evaluation level 1–3 by category)\n- Certificate/document issuance (Certification)\n- Warehouse and shipping management (Warehouse & Transport/Shipping)\n- Status tracking across processes (Tracking)\n- Reports and dashboards (Reports/Public Reports)\n- User and role management / back office (Account/Back-office)\n- Forms, reference data, and search (Form/Lookup/Search)",
@@ -134,6 +156,21 @@ const locales: Record<Language, LocalePack> = {
             "Contributed to the design and development of the event’s web application",
             "Delivered on-stage training and live demos on event day",
             "On-site support for guidance, feedback collection, and coordination with the team",
+          ],
+          phases: [
+            { year: "2024", title: "Web platform" },
+            {
+              year: "2026",
+              title: "Delivery application (Flutter)",
+              description:
+                "A cross-platform delivery application built with Flutter for Android, extending the OTOP platform into the field. It is offline-first: couriers update delivery status without a connection and the data syncs once back online. Drivers see exactly where each parcel must be delivered, dispatchers track where each parcel currently is, and proof of delivery can be attached to every drop-off.",
+              highlights: [
+                "Offline-first status updates that sync when reconnected",
+                "Driver view: where each delivery must go",
+                "Dispatcher view: where each parcel is right now",
+                "Proof-of-delivery attachments per shipment",
+              ],
+            },
           ],
         },
         luckydose: {
@@ -146,16 +183,28 @@ const locales: Record<Language, LocalePack> = {
             "Presented work, gathered feedback, and handled updates directly with the client",
             "Provided feature guidance and performed QA for the first time",
           ],
+          phases: [
+            {
+              year: "2024 — Present",
+              title: "Production platform (ongoing)",
+            },
+          ],
         },
         lifeexpo: {
           title: "Life Expo",
           subtitle: "Event web application / platform",
           description:
-            "A health-event web application and admin platform (Life Expo One‑Shot Event) for booth check-ins and health screening results. Users sign in via LINE LIFF, scan QR codes to check in at booths, record health data, and track progress. Includes AI health insights and data export for organizational use.\nCore modules:\n- Event web app (React/Vite): usage pages, QR scanning, forms, progress tracking\n- API services (Hono/Bun + PostgreSQL/Prisma)\n- Authentication via LINE LIFF + JWT\n- User profile (Life Passport) and booth progress tracking\n- Booth and booth group management with QR check-in and scoring\n- AI Insights for health analysis (Thai/English output)\n- Export for CDP/external reporting\n- Health checks and rate limiting for large events",
+            "An annual health event, held once a year — I have built and maintained its platform for two consecutive years, carrying each edition's requirements over from the previous one.\nA health-event web application and admin platform (Life Expo One‑Shot Event) for booth check-ins and health screening results. Users sign in via LINE LIFF, scan QR codes to check in at booths, record health data, and track progress. Includes AI health insights and data export for organizational use.\nCore modules:\n- Event web app (React/Vite): usage pages, QR scanning, forms, progress tracking\n- API services (Hono/Bun + PostgreSQL/Prisma)\n- Authentication via LINE LIFF + JWT\n- User profile (Life Passport) and booth progress tracking\n- Booth and booth group management with QR check-in and scoring\n- AI Insights for health analysis (Thai/English output)\n- Export for CDP/external reporting\n- Health checks and rate limiting for large events",
           highlights: [
             "Initiated the project and defined the frontend architecture and stack with the tech lead",
             "Assigned tasks to another frontend engineer, reviewed code before merge, and mentored a junior",
             "Presented to the client and estimated timelines and scope for the team",
+          ],
+          phases: [
+            {
+              year: "2025 — Present",
+              title: "Annual event platform — 2nd edition (ongoing)",
+            },
           ],
         },
         charge24: {
@@ -168,17 +217,30 @@ const locales: Record<Language, LocalePack> = {
             "Learned under tight timelines and iterated through real issues",
             "Presented to the client and delivered production features",
           ],
+          phases: [
+            { year: "2025 — Present", title: "Mobile application (ongoing)" },
+          ],
         },
       },
     },
     contact: {
       badge: "Contact",
       title: "Let’s build something together",
-      desc: "Send me a message about projects/collaboration, or pick a channel below.",
       sections: {
         email: "Email",
         github: "GitHub",
         social: "Social",
+      },
+      form: {
+        title: "Send me a message",
+        desc: "Tell me about a project or collaboration and I'll reply soon.",
+        nameLabel: "Your name",
+        emailLabel: "Your email",
+        messageLabel: "Message",
+        namePlaceholder: "e.g. Jane Doe",
+        emailPlaceholder: "you@example.com",
+        messagePlaceholder: "Tell me about your project…",
+        send: "Send message",
       },
       cards: {
         emailLabel: "Email",
@@ -189,8 +251,10 @@ const locales: Record<Language, LocalePack> = {
         instagramValue: "@callminename._",
         facebookLabel: "Facebook",
         facebookValue: "facebook.com/marisa.khumsap",
-        lineLabel: "LINE",
+        lineLabel: "LINE ID",
         lineValue: "062-843-6534",
+        phoneLabel: "Phone",
+        phoneValue: "085-549-9543",
       },
     },
   },
@@ -236,12 +300,14 @@ const locales: Record<Language, LocalePack> = {
     },
     works: {
       eyebrow: "ผลงานที่เลือกมา",
-      heading: "ผลงานและแพลตฟอร์มล่าสุด",
-      lede: "ผลิตภัณฑ์บนเว็บและโมบายที่เคยส่งมอบ เน้นประสบการณ์ชัดเจน ประสิทธิภาพเสถียร และแอนิเมชันลื่นไหล",
       highlightsTitle: "หน้าที่หลัก",
+      back: "ทุกโปรเจกต์",
+      visit: "เยี่ยมชม",
+      technologies: "เทคโนโลยี",
+      statusCurrent: "โปรเจกต์ปัจจุบัน",
       items: {
         otop: {
-          title: "O-TOP Champ 2024",
+          title: "OTOP Product Champion (OPC)",
           subtitle: "เว็บแอปพลิเคชัน",
           description:
             "เว็บแอปพลิเคชันบริหารจัดการโครงการ OTOP แบบครบวงจร ตั้งแต่รับสมัคร/ลงทะเบียนผู้ประกอบการและสินค้า ประเมินและให้คะแนนหลายระดับ ออกใบรับรอง ไปจนถึงจัดการคลังสินค้า/การขนส่ง พร้อมระบบรายงานสถิติและแดชบอร์ดสำหรับผู้ดูแล\nระบบหลักที่มี:\n- ลงทะเบียนสินค้าและผู้ประกอบการ (Registration)\n- ประเมินและให้คะแนนสินค้า (Evaluation ระดับ 1–3 ตามหมวดสินค้า)\n- ออกใบรับรอง/เอกสารประกอบ (Certification)\n- คลังสินค้าและการขนส่ง (Warehouse & Transport/Shipping)\n- ติดตามสถานะสินค้า/กระบวนการ (Tracking)\n- รายงานสถิติและแดชบอร์ด (Reports/Public Reports)\n- ระบบผู้ใช้และบทบาท/หลังบ้าน (Account/Back-office)\n- แบบฟอร์มและข้อมูลอ้างอิง/ค้นหา (Form/Lookup/Search)",
@@ -249,6 +315,21 @@ const locales: Record<Language, LocalePack> = {
             "มีส่วนร่วมในการออกแบบและพัฒนาเว็บแอปพลิเคชันของงาน",
             "สอนการใช้งานและเดโมสดหน้าเวทีในวันงานจริง",
             "ประจำหน้างานเพื่อแนะนำการใช้งาน รับฟีดแบ็ก และประสานแก้ไขปัญหากับทีม",
+          ],
+          phases: [
+            { year: "2024", title: "เว็บแพลตฟอร์ม" },
+            {
+              year: "2026",
+              title: "แอปจัดส่งสินค้า (Flutter)",
+              description:
+                "แอปพลิเคชันจัดส่งสินค้าข้ามแพลตฟอร์ม พัฒนาด้วย Flutter สำหรับ Android ขยายแพลตฟอร์ม OTOP ออกสู่หน้างานจริง รองรับออฟไลน์เป็นหลัก: พนักงานส่งอัปเดตสถานะการจัดส่งได้แม้ไม่มีสัญญาณ แล้วข้อมูลจะซิงก์เมื่อกลับมาออนไลน์ คนขับเห็นจุดหมายที่ต้องส่งสินค้าแต่ละชิ้น ผู้จัดส่งติดตามได้ว่าสินค้าแต่ละชิ้นอยู่ที่ไหน และแนบหลักฐานการจัดส่งได้ทุกเที่ยวส่ง",
+              highlights: [
+                "อัปเดตสถานะแบบออฟไลน์ก่อน แล้วซิงก์เมื่อเชื่อมต่ออีกครั้ง",
+                "มุมมองคนขับ: ต้องส่งสินค้าแต่ละชิ้นที่ไหน",
+                "มุมมองผู้จัดส่ง: สินค้าแต่ละชิ้นอยู่ที่ไหนตอนนี้",
+                "แนบหลักฐานการจัดส่งต่อเที่ยวส่ง",
+              ],
+            },
           ],
         },
         luckydose: {
@@ -260,6 +341,12 @@ const locales: Record<Language, LocalePack> = {
             "พัฒนาและส่งมอบโปรเจกต์ฝั่ง Frontend ตั้งแต่ต้นจนจบ",
             "พรีเซนต์งาน รับฟีดแบ็ก และปรับแก้/อัปเดตงานกับลูกค้าโดยตรง",
             "ให้คำแนะนำด้านฟีเจอร์ต่างๆ และรับบท QA ให้โปรเจกต์เป็นครั้งแรก",
+          ],
+          phases: [
+            {
+              year: "2024 — ปัจจุบัน",
+              title: "แพลตฟอร์ม production (ยังดำเนินการอยู่)",
+            },
           ],
           details: [
             {
@@ -355,11 +442,17 @@ const locales: Record<Language, LocalePack> = {
           title: "Life Expo",
           subtitle: "เว็บแอป/แพลตฟอร์มอีเวนต์",
           description:
-            "เว็บแอป/แพลตฟอร์มอีเวนต์สุขภาพ (Life Expo One‑Shot Event) ที่ทำหน้าที่เป็นเว็บแอปสำหรับผู้ร่วมงานและระบบหลังบ้านเพื่อเก็บข้อมูลการเข้าบูธและผลการคัดกรองสุขภาพแบบครบวงจร โดยผู้ใช้ล็อกอินผ่าน LINE LIFF สแกน QR เพื่อเช็คอินแต่ละบูธ กรอก/บันทึกผลสุขภาพ และดูความคืบหน้าการเข้าร่วมกิจกรรม พร้อมระบบวิเคราะห์สุขภาพด้วย AI และระบบส่งออกข้อมูลสำหรับใช้งานต่อในองค์กร\nระบบหลักที่มีในโปรเจค:\n- ระบบเว็บแอป (React/Vite) สำหรับผู้เข้าร่วมงาน: หน้าใช้งาน, สแกน QR, กรอกแบบฟอร์ม, ดูความคืบหน้า\n- ระบบ API (Hono/Bun + PostgreSQL/Prisma) สำหรับจัดการข้อมูลผู้ใช้และกิจกรรม\n- ระบบยืนยันตัวตนผ่าน LINE LIFF + JWT\n- ระบบโปรไฟล์ผู้ใช้ (Life Passport) และติดตามความคืบหน้าในการเข้าบูธ\n- ระบบบูธและกลุ่มบูธ: รายการบูธ, ข้อมูลบูธ, เช็คอินบูธด้วย QR, บันทึกผล/คะแนน\n- ระบบ AI Insights วิเคราะห์ข้อมูลสุขภาพ (รองรับผลลัพธ์ทั้งไทยและอังกฤษ)\n- ระบบ Export ข้อมูลผู้ใช้/บูธสำหรับการเชื่อมต่อ CDP หรือรายงานภายนอก\n- ระบบ Health Check และ Rate Limiting สำหรับความเสถียรในงานอีเวนต์ขนาดใหญ่",
+            "งานอีเวนต์สุขภาพที่จัดขึ้นปีละครั้ง — ฉันดูแลแพลตฟอร์มของงานนี้ต่อเนื่องมาเป็นปีที่ 2 โดยสานต่อความต้องการของแต่ละปีจากรุ่นก่อนหน้า\nเว็บแอป/แพลตฟอร์มอีเวนต์สุขภาพ (Life Expo One‑Shot Event) ที่ทำหน้าที่เป็นเว็บแอปสำหรับผู้ร่วมงานและระบบหลังบ้านเพื่อเก็บข้อมูลการเข้าบูธและผลการคัดกรองสุขภาพแบบครบวงจร โดยผู้ใช้ล็อกอินผ่าน LINE LIFF สแกน QR เพื่อเช็คอินแต่ละบูธ กรอก/บันทึกผลสุขภาพ และดูความคืบหน้าการเข้าร่วมกิจกรรม พร้อมระบบวิเคราะห์สุขภาพด้วย AI และระบบส่งออกข้อมูลสำหรับใช้งานต่อในองค์กร\nระบบหลักที่มีในโปรเจค:\n- ระบบเว็บแอป (React/Vite) สำหรับผู้เข้าร่วมงาน: หน้าใช้งาน, สแกน QR, กรอกแบบฟอร์ม, ดูความคืบหน้า\n- ระบบ API (Hono/Bun + PostgreSQL/Prisma) สำหรับจัดการข้อมูลผู้ใช้และกิจกรรม\n- ระบบยืนยันตัวตนผ่าน LINE LIFF + JWT\n- ระบบโปรไฟล์ผู้ใช้ (Life Passport) และติดตามความคืบหน้าในการเข้าบูธ\n- ระบบบูธและกลุ่มบูธ: รายการบูธ, ข้อมูลบูธ, เช็คอินบูธด้วย QR, บันทึกผล/คะแนน\n- ระบบ AI Insights วิเคราะห์ข้อมูลสุขภาพ (รองรับผลลัพธ์ทั้งไทยและอังกฤษ)\n- ระบบ Export ข้อมูลผู้ใช้/บูธสำหรับการเชื่อมต่อ CDP หรือรายงานภายนอก\n- ระบบ Health Check และ Rate Limiting สำหรับความเสถียรในงานอีเวนต์ขนาดใหญ่",
           highlights: [
             "เริ่มต้นโปรเจกต์และวางสถาปัตยกรรม Frontend ร่วมกำหนด tech stack กับ tech lead",
             "แบ่งงานให้ฟร้อนเอนต์คนอื่น พร้อมรีวิวโค้ดก่อนรวมเข้าโค้ดหลัก และให้คำแนะนำกกลับไป",
             "พรีเซนต์งานกับลูกค้า รับฟังฟีดแบ็ก และปรับแก้ตามที่ได้รับ",
+          ],
+          phases: [
+            {
+              year: "2025 — ปัจจุบัน",
+              title: "แพลตฟอร์มอีเวนต์ประจำปี — ปีที่ 2 (ยังดำเนินการอยู่)",
+            },
           ],
         },
         charge24: {
@@ -373,17 +466,30 @@ const locales: Record<Language, LocalePack> = {
             "เรียนรู้ภายใต้เวลาจำกัดและแก้ไขจากปัญหาจริงระหว่างพัฒนา",
             "พรีเซนต์งานให้ลูกค้าและส่งมอบฟีเจอร์ใช้งานจริง",
           ],
+          phases: [
+            { year: "2025 — ปัจจุบัน", title: "แอปมือถือ (ยังดำเนินการอยู่)" },
+          ],
         },
       },
     },
     contact: {
       badge: "ติดต่อ",
       title: "มาร่วมสร้างสิ่งดี ๆ ด้วยกัน",
-      desc: "ทักมาคุยงานหรือโปรเจกต์ได้เลย หรือเลือกช่องทางติดต่อที่สะดวกด้านล่าง",
       sections: {
         email: "อีเมล",
         github: "กิตฮับ",
         social: "โซเชียล",
+      },
+      form: {
+        title: "ส่งข้อความหาฉัน",
+        desc: "เล่าเรื่องโปรเจกต์หรือการร่วมงานมาได้เลย จะรีบตอบกลับ",
+        nameLabel: "ชื่อของคุณ",
+        emailLabel: "อีเมลของคุณ",
+        messageLabel: "ข้อความ",
+        namePlaceholder: "เช่น สมชาย ใจดี",
+        emailPlaceholder: "you@example.com",
+        messagePlaceholder: "เล่าเรื่องโปรเจกต์ของคุณให้ฟังหน่อย…",
+        send: "ส่งข้อความ",
       },
       cards: {
         emailLabel: "อีเมล",
@@ -394,8 +500,10 @@ const locales: Record<Language, LocalePack> = {
         instagramValue: "@callminename._",
         facebookLabel: "เฟซบุ๊ก",
         facebookValue: "facebook.com/marisa.khumsap",
-        lineLabel: "ไลน์",
+        lineLabel: "LINE ID",
         lineValue: "062-843-6534",
+        phoneLabel: "โทรศัพท์",
+        phoneValue: "085-549-9543",
       },
     },
   },
@@ -440,12 +548,14 @@ const locales: Record<Language, LocalePack> = {
     },
     works: {
       eyebrow: "精选作品",
-      heading: "近期上线的项目与平台",
-      lede: "我参与交付的网页与移动产品，专注清晰的体验、可靠的性能，以及顺滑的动效。",
       highlightsTitle: "主要职责",
+      back: "全部项目",
+      visit: "访问网站",
+      technologies: "技术栈",
+      statusCurrent: "进行中项目",
       items: {
         otop: {
-          title: "O-TOP Champ 2024 平台",
+          title: "OTOP Product Champion (OPC)",
           subtitle: "网页平台",
           description:
             "面向 OTOP 项目的全流程管理网页应用，涵盖商家/商品报名注册、多层级评估评分、证书发放、仓储与物流管理，并提供报表与后台仪表板。\n核心模块：\n- 商品与商家注册（Registration）\n- 多层级商品评估（Evaluation 1–3 级，按品类）\n- 证书/文件发放（Certification）\n- 仓储与运输管理（Warehouse & Transport/Shipping）\n- 流程/状态追踪（Tracking）\n- 报表与仪表板（Reports/Public Reports）\n- 用户与角色/后台管理（Account/Back-office）\n- 表单、参考数据与搜索（Form/Lookup/Search）",
@@ -453,6 +563,21 @@ const locales: Record<Language, LocalePack> = {
             "参与活动网站的设计与开发",
             "活动当天在舞台现场进行培训与演示",
             "驻场支持，提供使用指导、收集反馈并协调团队修复问题",
+          ],
+          phases: [
+            { year: "2024", title: "网页平台" },
+            {
+              year: "2026",
+              title: "配送应用（Flutter）",
+              description:
+                "使用 Flutter 为 Android 构建的跨平台配送应用，将 OTOP 平台延伸到一线现场。离线优先：配送员在无网络时也能更新配送状态，恢复联网后自动同步。司机可查看每件包裹的送达地点，调度员可跟踪每件包裹的当前位置，并可为每次签收附上送达凭证。",
+              highlights: [
+                "离线优先的状态更新，联网后自动同步",
+                "司机视图：每件包裹的送达地点",
+                "调度视图：每件包裹的当前位置",
+                "每次派送可附送达凭证",
+              ],
+            },
           ],
         },
         luckydose: {
@@ -465,16 +590,20 @@ const locales: Record<Language, LocalePack> = {
             "亲自向客户汇报成果，收集反馈并直接调整更新",
             "提供功能方案建议，并首次承担项目 QA 工作",
           ],
+          phases: [{ year: "2024 — 至今", title: "生产平台（持续进行中）" }],
         },
         lifeexpo: {
           title: "Life Expo 网站",
           subtitle: "活动网站",
           description:
-            "健康主题活动平台（Life Expo One‑Shot Event），包含参会者网页应用与后台系统，用于展位签到与健康筛检数据管理。用户通过 LINE LIFF 登录、扫描二维码签到，填写/记录健康结果并查看进度；并提供 AI 健康分析与数据导出。\n核心模块：\n- 活动网页应用（React/Vite）：使用页、扫码、表单、进度\n- API 服务（Hono/Bun + PostgreSQL/Prisma）\n- LINE LIFF + JWT 认证\n- 用户资料（Life Passport）与进度追踪\n- 展位/分组管理、二维码签到与评分记录\n- AI Insights 健康分析（支持中/泰双语结果）\n- 数据导出以对接 CDP/外部报表\n- Health Check 与限流，保障大型活动稳定性",
+            "每年举办一次的健康主题活动——我已连续第二年负责其平台，并延续往年各届的需求。\n健康主题活动平台（Life Expo One‑Shot Event），包含参会者网页应用与后台系统，用于展位签到与健康筛检数据管理。用户通过 LINE LIFF 登录、扫描二维码签到，填写/记录健康结果并查看进度；并提供 AI 健康分析与数据导出。\n核心模块：\n- 活动网页应用（React/Vite）：使用页、扫码、表单、进度\n- API 服务（Hono/Bun + PostgreSQL/Prisma）\n- LINE LIFF + JWT 认证\n- 用户资料（Life Passport）与进度追踪\n- 展位/分组管理、二维码签到与评分记录\n- AI Insights 健康分析（支持中/泰双语结果）\n- 数据导出以对接 CDP/外部报表\n- Health Check 与限流，保障大型活动稳定性",
           highlights: [
             "启动项目并与技术负责人共同确定前端架构与技术栈",
             "为另一名前端分配任务，合并前进行代码审查并辅导新手",
             "向客户汇报并评估团队工作范围与时间",
+          ],
+          phases: [
+            { year: "2025 — 至今", title: "年度活动平台——第二年（持续进行中）" },
           ],
         },
         charge24: {
@@ -487,17 +616,28 @@ const locales: Record<Language, LocalePack> = {
             "在紧迫时程下学习并从实际问题中迭代",
             "向客户汇报并交付可用于生产的功能",
           ],
+          phases: [{ year: "2025 — 至今", title: "移动应用（持续进行中）" }],
         },
       },
     },
     contact: {
       badge: "联系",
       title: "一起合作打造作品",
-      desc: "欢迎联系合作或项目洽谈，或选择下方任意联络方式。",
       sections: {
         email: "邮箱",
         github: "GitHub",
         social: "社交",
+      },
+      form: {
+        title: "给我发消息",
+        desc: "告诉我你的项目或合作想法，我会尽快回复。",
+        nameLabel: "你的名字",
+        emailLabel: "你的邮箱",
+        messageLabel: "留言",
+        namePlaceholder: "例如 张三",
+        emailPlaceholder: "you@example.com",
+        messagePlaceholder: "说说你的项目…",
+        send: "发送消息",
       },
       cards: {
         emailLabel: "邮箱",
@@ -508,8 +648,10 @@ const locales: Record<Language, LocalePack> = {
         instagramValue: "@callminename._",
         facebookLabel: "Facebook",
         facebookValue: "facebook.com/marisa.khumsap",
-        lineLabel: "LINE",
+        lineLabel: "LINE ID",
         lineValue: "062-843-6534",
+        phoneLabel: "Phone",
+        phoneValue: "085-549-9543",
       },
     },
   },
@@ -553,12 +695,14 @@ const locales: Record<Language, LocalePack> = {
     },
     works: {
       eyebrow: "精選作品",
-      heading: "近期完成的專案與平台",
-      lede: "我參與交付的網頁與行動產品，著重清晰體驗、可靠效能與流暢動效。",
       highlightsTitle: "主要職責",
+      back: "全部專案",
+      visit: "造訪網站",
+      technologies: "技術棧",
+      statusCurrent: "進行中專案",
       items: {
         otop: {
-          title: "O-TOP Champ 2024 平台",
+          title: "OTOP Product Champion (OPC)",
           subtitle: "網頁平台",
           description:
             "OTOP 專案全流程管理網頁應用，涵蓋業者/商品報名註冊、多層級評分、證書發放、倉儲與物流管理，並提供報表與後台儀表板。\n核心模組：\n- 商品與業者註冊（Registration）\n- 多層級商品評估（Evaluation 1–3 級，依品類）\n- 證書/文件發放（Certification）\n- 倉儲與運輸管理（Warehouse & Transport/Shipping）\n- 流程/狀態追蹤（Tracking）\n- 報表與儀表板（Reports/Public Reports）\n- 使用者與角色/後台管理（Account/Back-office）\n- 表單、參考資料與搜尋（Form/Lookup/Search）",
@@ -566,6 +710,21 @@ const locales: Record<Language, LocalePack> = {
             "參與活動網站設計與開發",
             "活動當天於舞台現場進行培訓與示範",
             "駐場支援，提供使用指引、蒐集回饋並協調團隊修正問題",
+          ],
+          phases: [
+            { year: "2024", title: "網頁平台" },
+            {
+              year: "2026",
+              title: "配送應用（Flutter）",
+              description:
+                "以 Flutter 為 Android 打造的跨平台配送應用，將 OTOP 平台延伸至第一線現場。離線優先：配送員在無網路時也能更新配送狀態，恢復連線後自動同步。司機可查看每件包裹的送達地點，調度員可追蹤每件包裹的目前位置，並可為每次簽收附上送達憑證。",
+              highlights: [
+                "離線優先的狀態更新，連線後自動同步",
+                "司機視圖：每件包裹的送達地點",
+                "調度視圖：每件包裹的目前位置",
+                "每次派送可附送達憑證",
+              ],
+            },
           ],
         },
         luckydose: {
@@ -578,16 +737,20 @@ const locales: Record<Language, LocalePack> = {
             "向客戶簡報、收集回饋並直接調整更新",
             "提供功能方案建議，並首次擔任專案 QA",
           ],
+          phases: [{ year: "2024 — 至今", title: "生產平台（持續進行中）" }],
         },
         lifeexpo: {
           title: "Life Expo 網站",
           subtitle: "活動網站",
           description:
-            "健康主題活動平台（Life Expo One‑Shot Event），包含參與者網頁應用與後台系統，用於展位簽到與健康篩檢資料管理。使用者透過 LINE LIFF 登入、掃描 QR 碼簽到，填寫/記錄健康結果並查看進度；並提供 AI 健康分析與資料匯出。\n核心模組：\n- 活動網頁應用（React/Vite）：使用頁、掃碼、表單、進度\n- API 服務（Hono/Bun + PostgreSQL/Prisma）\n- LINE LIFF + JWT 認證\n- 使用者資料（Life Passport）與進度追蹤\n- 展位/分組管理、QR 簽到與評分紀錄\n- AI Insights 健康分析（支援中/泰雙語結果）\n- 資料匯出以對接 CDP/外部報表\n- Health Check 與限流，確保大型活動穩定",
+            "每年舉辦一次的健康主題活動——我已連續第二年負責其平台，並延續往年各屆的需求。\n健康主題活動平台（Life Expo One‑Shot Event），包含參與者網頁應用與後台系統，用於展位簽到與健康篩檢資料管理。使用者透過 LINE LIFF 登入、掃描 QR 碼簽到，填寫/記錄健康結果並查看進度；並提供 AI 健康分析與資料匯出。\n核心模組：\n- 活動網頁應用（React/Vite）：使用頁、掃碼、表單、進度\n- API 服務（Hono/Bun + PostgreSQL/Prisma）\n- LINE LIFF + JWT 認證\n- 使用者資料（Life Passport）與進度追蹤\n- 展位/分組管理、QR 簽到與評分紀錄\n- AI Insights 健康分析（支援中/泰雙語結果）\n- 資料匯出以對接 CDP/外部報表\n- Health Check 與限流，確保大型活動穩定",
           highlights: [
             "啟動專案並與技術負責人共同訂定前端架構與技術堆疊",
             "指派另一名前端工作、合併前進行程式審查並指導新手",
             "向客戶簡報，並評估團隊工作範圍與時程",
+          ],
+          phases: [
+            { year: "2025 — 至今", title: "年度活動平台——第二年（持續進行中）" },
           ],
         },
         charge24: {
@@ -600,17 +763,28 @@ const locales: Record<Language, LocalePack> = {
             "在緊迫時程下學習並從實際問題中迭代",
             "向客戶簡報並交付可用於正式環境的功能",
           ],
+          phases: [{ year: "2025 — 至今", title: "行動應用（持續進行中）" }],
         },
       },
     },
     contact: {
       badge: "聯絡",
       title: "一起合作打造作品",
-      desc: "歡迎洽談合作或專案，或選擇下方任一聯絡管道。",
       sections: {
         email: "電子郵件",
         github: "GitHub",
         social: "社群",
+      },
+      form: {
+        title: "傳訊息給我",
+        desc: "告訴我你的專案或合作想法，我會盡快回覆。",
+        nameLabel: "你的名字",
+        emailLabel: "你的信箱",
+        messageLabel: "留言",
+        namePlaceholder: "例如 張三",
+        emailPlaceholder: "you@example.com",
+        messagePlaceholder: "說說你的專案…",
+        send: "傳送訊息",
       },
       cards: {
         emailLabel: "電子郵件",
@@ -621,8 +795,10 @@ const locales: Record<Language, LocalePack> = {
         instagramValue: "@callminename._",
         facebookLabel: "Facebook",
         facebookValue: "facebook.com/marisa.khumsap",
-        lineLabel: "LINE",
+        lineLabel: "LINE ID",
         lineValue: "062-843-6534",
+        phoneLabel: "Phone",
+        phoneValue: "085-549-9543",
       },
     },
   },
