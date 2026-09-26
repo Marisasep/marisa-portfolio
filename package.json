@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:workers": "tsc -b && vite build --mode workers",
+    "deploy": "pnpm build:workers && wrangler deploy",
     "lint": "eslint .",
     "preview": "vite preview"
   },

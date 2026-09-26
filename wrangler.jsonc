@@ -1,0 +1,13 @@
+{
+  // Deploy ขึ้น Workers service "portfolio" (static assets, ไม่มี Worker script)
+  // Build ด้วย `pnpm build:workers` ก่อน deploy — base "/" ต่างจาก GitHub Pages
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portfolio",
+  "compatibility_date": "2026-09-26",
+  "account_id": "523715b318b9d59e6fdf8455f2593cc2",
+  "assets": {
+    "directory": "./dist",
+    // deep link (/about, /works/otop) — ไม่มีไฟล์จริง เสิร์ฟ index.html ให้ router จัดการ
+    "not_found_handling": "single-page-application"
+  }
+}
